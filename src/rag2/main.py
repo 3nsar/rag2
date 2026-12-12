@@ -1,15 +1,18 @@
 from dotenv import load_dotenv
 load_dotenv()
 
-from langchain_core import _version_ as core_version
-from langgraph import _version_ as lg_version
-from langchain_openai import ChatOpenAI
+from importlib.metadata import version
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 def main():
-    #Test google generative AI
+    print(f"langchain-core: {version('langchain-core')}")
+    print(f"langgraph: {version('langgraph')}")
 
-llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite",temperature=0)
+    # Test Google Generative AI
+    llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite", temperature=0)
+    response = llm.invoke("Write a short poem about the beauty of nature.")
+    print(f"Google Generative AI Response: {response.content}")
+    print("Setup complete.")
 
 if __name__ == "__main__":
     main()
