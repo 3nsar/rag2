@@ -37,4 +37,4 @@ def load_pdf_file(pdf_path: str):
 
 if __name__ == "__main__":
     load_text_file()
-    load_pdf_file("./src/rag2/docs/demoCt.pdf")
+    load_pdf_file("./src/rag2/docs/scifib.pdf")
