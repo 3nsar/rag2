@@ -9,31 +9,18 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
 from langchain_google_genai.embeddings import GoogleGenerativeAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-
+from langchain_community.document_loaders import TextLoader, PyPDFLoader
 
 load_dotenv()
 
-KNOWLEDGE_BASE = """
-LangChain is an open-source framework for building applications powered by large
-language models (LLMs). It provides abstractions for prompts, models, output
-parsers, retrievers and vector stores, so that developers can combine them into
-chains and agents.
-
-The main functionality of LangChain is to connect LLMs with external data and
-tools. A typical use case is Retrieval-Augmented Generation (RAG): documents are
-split into chunks, embedded, stored in a vector database, and the most relevant
-chunks are retrieved to give the LLM context for answering a question.
-
-LangGraph is a related library for building stateful, multi-step agent
-workflows as graphs.
-"""
 
 embeddings_model = GoogleGenerativeAIEmbeddings(model="gemini-embedding-001")
 
 def create_kb():
+    loader = PyPDFLoader("./src/rag2/docs/scifib.pdf")
+    docs = loader.load()
     splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
-    doc = Document(page_content=KNOWLEDGE_BASE, metadata={"source": "demo"})
-    chunks = splitter.split_documents([doc])
+    chunks = splitter.split_documents(docs)
 
     return Chroma.from_documents(
         documents=chunks,
@@ -43,7 +30,7 @@ def create_kb():
 
 def demo_basic_rag():
     vector_store = create_kb()
-    retriever = vector_store.as_retriever(search_type="similarity", search_kwargs={"k": 2})
+    retriever = vector_store.as_retriever(search_kwargs={"k": 2})
     llm = init_chat_model(model="gemini-3.5-flash-lite", model_provider="google_genai")
 
     prompt = ChatPromptTemplate.from_template(
@@ -71,7 +58,7 @@ def demo_basic_rag():
 
         if q.lower() in ("exit"):
             break
-        if not q:
+        if q == "":
             continue
 
         result = rag_chain.invoke(q)
