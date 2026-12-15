@@ -22,3 +22,20 @@ chunks = splitter.split_documents(docs)
 
 bm25_retriever = BM25Retriever.from_documents(chunks)
 bm25_retriever.k = 4 
+
+
+# the 3 retrievers
+bm25_retriever = BM25Retriever.from_documents(chunks)
+bm25_retriever.k = 4
+
+vector_store = Chroma.from_documents(
+    chunks,
+    embeddings_model,
+    collection_name="hybrid_test",
+)
+vector_retriever = vector_store.as_retriever(search_kwargs={"k": 4})
+
+hybrid_retriever = EnsembleRetriever(
+    retrievers=[bm25_retriever, vector_retriever],
+    weights=[0.5, 0.5],
+)
