@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from langchain.chat_models import init_chat_model
 from langchain_chroma import Chroma
 from langchain_classic.retrievers import EnsembleRetriever
-from langchain_community.document_loaders import PyPDFLoader
+from langchain_community.document_loaders import DirectoryLoader, PyPDFLoader
 from langchain_community.retrievers import BM25Retriever
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
@@ -19,7 +19,13 @@ embeddings_model = GoogleGenerativeAIEmbeddings(model="gemini-embedding-001")
 
 
 def create_hybrid_retriever():
-    loader = PyPDFLoader("./src/rag2/docs/scifib.pdf")
+    #loader = PyPDFLoader("./src/rag2/docs/scifib.pdf")
+    #docs = loader.load()
+    loader = DirectoryLoader(
+        path="./src/rag2/docs",
+        glob="*.pdf",
+        loader_cls=PyPDFLoader,
+    )
     docs = loader.load()
     splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
     chunks = splitter.split_documents(docs)
