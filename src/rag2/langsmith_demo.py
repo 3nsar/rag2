@@ -61,37 +61,37 @@ def build_rag_chain():
     llm = init_chat_model(model="gemini-3.5-flash-lite", model_provider="google_genai")
 
     prompt = ChatPromptTemplate.from_template(
-        """Answer the question correctly.
-           Context: {context}
-           Question: {question}
-           If you do not know the answer, just answer with "I don't know".
-        """
+        """Answer the question using only the context below.
+If the context does not contain the answer, say "I don't know."
+
+Context:
+{context}
+
+Question: {question}"""
     )
 
     def format_docs(docs) -> str:
         return "\n\n".join(doc.page_content for doc in docs)
 
-    rag_chain = (
+    return (
         {"context": retriever | format_docs, "question": RunnablePassthrough()}
         | prompt
         | llm
         | StrOutputParser()
     )
 
-    def rag():
+
+def demo_basic_rag():
+    rag_chain = build_rag_chain()
     print("===== RAG =====")
     while True:
         q = input("Question: ").strip()
-
         if q.lower() == "exit":
             break
         if q == "":
             continue
-
-        result = rag_chain.invoke(q)
-        print(f"Answer: {result}\n")
-
+        print(f"Answer: {rag_chain.invoke(q)}\n")
 
 if __name__ == "__main__":
     build_rag_chain()
-    rag()
+    demo_basic_rag()
