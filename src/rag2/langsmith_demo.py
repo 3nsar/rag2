@@ -56,7 +56,7 @@ def create_hybrid_retriever():
     )
 
 @traceable(name ="basic_chaining")
-def rag():
+def build_rag_chain():
     retriever = create_hybrid_retriever()
     llm = init_chat_model(model="gemini-3.5-flash-lite", model_provider="google_genai")
 
@@ -78,6 +78,7 @@ def rag():
         | StrOutputParser()
     )
 
+    def rag():
     print("===== RAG =====")
     while True:
         q = input("Question: ").strip()
@@ -92,4 +93,5 @@ def rag():
 
 
 if __name__ == "__main__":
+    build_rag_chain()
     rag()
