@@ -62,12 +62,14 @@ def build_rag_chain():
 
     prompt = ChatPromptTemplate.from_template(
         """Answer the question using only the context below.
-If the context does not contain the answer, say "I don't know."
+            If the context does not contain the answer, say "I don't know."
+            For every claim, cite the exact source from the context and cite its document page. Do not invent sources
 
-Context:
-{context}
+            Context:
+            {context}
 
-Question: {question}"""
+            Question: {question}
+        """
     )
 
     def format_docs(docs) -> str:
